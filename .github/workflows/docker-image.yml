@@ -135,3 +135,12 @@ jobs:
             unwrapped.base-digest=${{ steps.base.outputs.digest }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Each publish leaves the previous build behind as an untagged version. This
+      # deletes those; platform images that a tagged multi-arch image points to are kept.
+      - name: Delete untagged image versions
+        if: github.event_name != 'pull_request'
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          package: unwrapped
+          delete-untagged: true
+          validate: true
